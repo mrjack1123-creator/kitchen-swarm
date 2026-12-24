@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invasion: Kitchen Swarm</title>
+<meta name="claude:search" content="Portrait 2D isometric survivor-like (survivors roguelite) set in a kitchen. A small child fights waves of ants, silverfish and cockroaches with slippers, bug spray, fly swatters and traps that attack on their own; collect crumbs, level up, spend gold on permanent upgrades. Ten chapters, 14 kinds of bugs, 7 bosses, pixel art, no ads, works offline. English and Turkish. Türkçe adı: İstila, mutfakta böcek sürülerine karşı hayatta kalma oyunu.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1423">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app">
+  <canvas id="sahne" data-ta="alan"></canvas>
+
+  <div id="hud" hidden>
+    <div id="xp" role="progressbar" data-ta="ilerleme"><i></i><b id="lvl"></b></div>
+    <div id="ust">
+      <div id="sayac"><span><img id="hAltin" data-ta="altin"><b id="altin">0</b></span><span><img id="hOlum" data-ta="ezilen"><b id="olum">0</b></span></div>
+      <div id="dalga"><b id="dSure"></b><span id="dNo"></span></div>
+      <button id="bDur" data-ta="duraklat"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    </div>
+    <div id="yuvalar"></div>
+    <div id="patron" hidden><span id="pAd"></span><i><b></b></i></div>
+    <div id="duyuru" role="status"></div>
+    <div id="yara"></div>
+    <div id="ipucu" hidden data-t="ipucu"></div>
+    <div id="cubuk" hidden><i></i></div>
+  </div>
+
+  <section id="menu" class="ekran">
+    <header>
+      <div class="cuzdan"><img data-ta="altin" data-ikon="altin"><b data-altin>0</b></div>
+      <h1><canvas id="logo" aria-hidden="true"></canvas><span class="gizli" data-t="isim"></span></h1><p data-t="slogan"></p>
+    </header>
+    <div class="alt">
+      <div id="bolum">
+        <button id="bGeri" class="ok" data-ta="oncekiBolum"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+        <div><small id="bSayi"></small><h2 id="bAd"></h2><p id="bYazi"></p><p id="bRekor"></p></div>
+        <button id="bIleri" class="ok" data-ta="sonrakiBolum"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+      </div>
+      <div id="bPip" aria-hidden="true"></div>
+      <button id="bSurdur" class="btn ana" hidden><span></span><small></small></button>
+      <button id="bOyna" class="btn ana"></button>
+      <div class="ucu"><button class="btn" data-ac="gelisim" data-t="gelisim"></button><button class="btn" data-ac="ayarlar" data-t="ayarlar"></button></div>
+    </div>
+  </section>
+
+  <section id="gelisim" class="ekran tam" hidden>
+    <div class="bas"><h2 data-t="gelisim"></h2><div class="cuzdan"><img data-ta="altin" data-ikon="altin"><b data-altin>0</b></div></div>
+    <p class="not" data-t="gelisimNot"></p>
+    <div id="dukkan" class="kaydir"></div>
+    <button class="btn" data-geri data-t="geri"></button>
+  </section>
+
+  <section id="ayarlar" class="ekran tam" hidden>
+    <div class="bas"><h2 data-t="ayarlar"></h2></div>
+    <div class="kaydir">
+      <h3 data-t="gGenel"></h3>
+      <label class="satir" for="aDil"><span data-t="dil"></span> <select id="aDil"><option value="en" lang="en">English</option><option value="tr" lang="tr">Türkçe</option></select></label>
+      <h3 data-t="gSes"></h3>
+      <label class="satir" for="aMuzik"><span data-t="muzik"></span> <input id="aMuzik" type="range" min="0" max="100" step="5"></label>
+      <label class="satir" for="aEfekt"><span data-t="efekt"></span> <input id="aEfekt" type="range" min="0" max="100" step="5"></label>
+      <label class="satir" for="aTitresim" id="sTitresim"><span data-t="titresim"></span> <input id="aTitresim" type="checkbox" class="anahtar"></label>
+      <h3 data-t="gGrafik"></h3>
+      <label class="satir" for="aKalite"><span data-t="kalite"></span> <select id="aKalite"><option value="oto" data-t="oto"></option><option value="yuksek" data-t="yuksek"></option><option value="orta" data-t="orta"></option><option value="dusuk" data-t="dusuk"></option></select></label>
+      <label class="satir" for="aFps"><span data-t="fps"></span> <select id="aFps"><option value="60" data-t="akici"></option><option value="30" data-t="pil"></option></select></label>
+      <label class="satir" for="aSayilar"><span data-t="sayilar"></span> <input id="aSayilar" type="checkbox" class="anahtar"></label>
+      <h3 data-t="gKontrol"></h3>
+      <label class="satir" for="aCubuk"><span data-t="cubuk"></span> <select id="aCubuk"><option value="serbest" data-t="serbest"></option><option value="sabit" data-t="sabit"></option></select></label>
+      <label class="satir" for="aEl"><span data-t="cubukYer"></span> <select id="aEl"><option value="sol" data-t="sol"></option><option value="sag" data-t="sag"></option></select></label>
+      <h3 data-t="gErisim"></h3>
+      <label class="satir" for="aSarsinti"><span data-t="sarsinti"></span> <input id="aSarsinti" type="checkbox" class="anahtar"></label>
+      <label class="satir" for="aSakin"><span data-t="sakin"></span> <input id="aSakin" type="checkbox" class="anahtar"></label>
+      <label class="satir" for="aVurgu"><span data-t="vurgu"></span> <input id="aVurgu" type="checkbox" class="anahtar"></label>
+      <h3 data-t="gBilgi"></h3>
+      <button class="satir" data-ac="nasil"><span data-t="nasil"></span> <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="satir" data-ac="gizlilik"><span data-t="gizlilik"></span> <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="satir" data-ac="hakkinda"><span data-t="hakkinda"></span> <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <a class="satir" id="destek" hidden><b data-t="destek"></b> <span></span></a>
+      <button class="satir tehlike" id="aSil" data-t="sil"></button>
+      <p class="not" id="kayitNot" hidden data-t="kayitNot"></p>
+    </div>
+    <button class="btn" data-geri data-t="geri"></button>
+  </section>
+
+  <section id="nasil" class="ekran tam" hidden>
+    <div class="bas"><h2 data-t="nasil"></h2></div>
+    <div class="kaydir yazi">
+      <div lang="en">
+      <p>You are in the middle of the kitchen and bugs come from every side. Squash the boss of the last wave to clear the chapter.</p>
+      <h3>Walking</h3><p>Touch and drag anywhere on the screen. On a keyboard use WASD or the arrow keys, and Esc to pause.</p>
+      <h3>Attacking</h3><p>Weapons work on their own. Your job is to stand in a good spot and not get trapped in the swarm.</p>
+      <h3>Levelling up</h3><p>Squashed bugs drop crumbs. Crumbs raise your level, and every level lets you pick one of three options. You can carry up to 4 weapons and 4 items.</p>
+      <p>Now and then a card offers an instant boost instead, such as a sugar rush or bubble wrap. It works right away and takes no slot.</p><h3>Know the bugs</h3><p>Flies, mosquitoes and wasps cross over furniture, and gel, traps and robots on the floor do not touch them. A wasp shows "!" before it dives. Spider webs slow you down. A stink bug leaves a gas cloud when it is squashed. Grubs turn into flies if you leave them alone.</p><h3>Practice</h3><p>Chapters open one after another. A chapter that is still locked can be played in Practice at any time: every upgrade is on, but gold and records are not saved.</p><h3>Leaving the game</h3><p>If you leave in the middle of a run, it is saved. Continue it from the main menu.</p><h3>Master weapons</h3><p>A level 5 weapon can turn into its master form if you also carry the item it pairs with.</p><ul data-liste="esler"></ul>
+      <h3>On the floor</h3><ul data-liste="yerde"></ul>
+      </div>
+      <div lang="tr">
+      <p>Mutfağın ortasındasın, böcekler dört bir yandan geliyor. Bölümü geçmek için son dalganın patronunu ez.</p>
+      <h3>Yürümek</h3><p>Ekranda herhangi bir yere dokunup sürükle. Klavyede WASD ya da ok tuşları, duraklatmak için Esc.</p>
+      <h3>Saldırmak</h3><p>Silahlar kendiliğinden çalışır. Sana düşen iyi yerde durmak ve sürünün arasında sıkışmamak.</p>
+      <h3>Seviye atlamak</h3><p>Ezilen böcekler kırıntı düşürür. Kırıntılar seviye atlatır, her seviyede üç seçenekten birini alırsın. En çok 4 silah ve 4 eşya taşınır.</p>
+      <p>Arada bir kartlardan biri anlık güç verir: şeker krizi ya da balonlu naylon gibi. Hemen etki eder, yuva kaplamaz.</p><h3>Böcekleri tanı</h3><p>Sinek, sivrisinek ve arı eşyaların üstünden geçer; yerdeki jel, kapan ve robot onlara değmez. Arı dalmadan önce "!" gösterir. Örümcek ağı seni yavaşlatır. Kokarca böcek ezilince gaz bulutu bırakır. Kurtlar uzun süre yaşarsa sineğe dönüşür.</p><h3>Alıştırma</h3><p>Bölümler sırayla açılır. Henüz kilitli olan bir bölümü Alıştırma ile istediğin an oynayabilirsin: bütün gelişimler tam gelir, altın ve rekor yazılmaz.</p><h3>Oyundan çıkmak</h3><p>Oyunun ortasında çıkarsan kaydedilir. Ana menüden kaldığın yerden devam edersin.</p><h3>Usta silahlar</h3><p>5. seviyeye gelen silah, eşi olan eşya da sendeyse usta haline dönüşebilir.</p><ul data-liste="esler"></ul>
+      <h3>Yerdekiler</h3><ul data-liste="yerde"></ul>
+      </div>
+    </div>
+    <button class="btn" data-geri data-t="geri"></button>
+  </section>
+
+  <section id="gizlilik" class="ekran tam" hidden>
+    <div class="bas"><h2 data-t="gizlilik"></h2></div>
+    <div class="kaydir yazi">
+      <div lang="en">
+      <p><b>In short: this game collects no personal data and sends nothing anywhere.</b></p><p class="not">Last updated: 24 December 2026</p>
+      <h3>Data we collect</h3><p>None. The game has no accounts, ads, purchases or analytics, and does not use your location, contacts, camera or microphone. It makes no internet connection and asks for no permissions.</p>
+      <h3>Stored on your device</h3><p>Only what the game needs to work, kept only on your own device: gold, upgrades, unlocked chapters, records, total runs and bugs, your unfinished run, and settings including your language.</p>
+      <h3>Third parties</h3><p>Nothing is shared with third parties. The game contains no third-party software libraries.</p>
+      <h3>Deleting your data</h3><p>The "Delete my progress" button in Settings permanently deletes all of these records. Removing the game from your device does the same. We hold no copy, so there is no need to send a deletion request.</p>
+      <h3>Children</h3><p>The game collects no data from anyone, including children.</p>
+      <h3>Changes</h3><p>If this policy changes, the new text appears on this screen with the game update.</p>
+      <h3>Contact</h3><p>Questions about privacy: mrjack1123@icloud.com</p>
+      </div>
+      <div lang="tr">
+      <p><b>Kısaca: bu oyun senden hiçbir kişisel veri toplamaz ve hiçbir yere veri göndermez.</b></p><p class="not">Son güncelleme: 24 Aralık 2026</p>
+      <h3>Toplanan veriler</h3><p>Yok. Oyunda hesap, reklam, satın alma, analiz aracı, konum, kişi listesi, kamera ya da mikrofon kullanımı yoktur. Oyun internet bağlantısı kurmaz ve hiçbir izin istemez.</p>
+      <h3>Cihazında saklananlar</h3><p>Yalnızca oyunun çalışması için gereken bilgiler, yalnızca kendi cihazında tutulur: altın miktarı, alınan gelişimler, açılan bölümler, rekorlar, toplam oyun ve böcek sayısı, yarım kalan oyunun, dil seçimi dahil ayarlar.</p>
+      <h3>Üçüncü taraflar</h3><p>Hiçbir veri üçüncü taraflarla paylaşılmaz. Oyunda üçüncü taraf yazılım kitaplığı yoktur.</p>
+      <h3>Verilerini silmek</h3><p>Ayarlar ekranındaki "İlerlememi sil" düğmesi bu kayıtların tamamını kalıcı olarak siler. Oyunu cihazından kaldırmak da aynı sonucu verir. Bizde bir kopya olmadığı için ayrıca silme isteği göndermen gerekmez.</p>
+      <h3>Çocuklar</h3><p>Oyun, çocuklar da içinde olmak üzere kimseden veri toplamaz.</p>
+      <h3>Değişiklikler</h3><p>Bu politika değişirse yeni metin oyun güncellemesiyle birlikte bu ekranda yayımlanır.</p>
+      <h3>İletişim</h3><p>Gizlilikle ilgili sorular: mrjack1123@icloud.com</p>
+      </div>
+    </div>
+    <button class="btn" data-geri data-t="geri"></button>
+  </section>
+
+  <section id="hakkinda" class="ekran tam" hidden>
+    <div class="bas"><h2 data-t="hakkinda"></h2></div>
+    <div class="kaydir yazi">
+      <div lang="en">
+      <p data-surum></p>
+      <p>A single-player survival game set in a kitchen. No ads, no in-app purchases, no internet needed.</p>
+      <h3>Content</h3><p>A fight against bugs in a cartoon style. No blood, realistic violence, gambling or sale of random rewards.</p>
+      <h3>Credits</h3><p>The drawings, sounds and music were made for this game and are generated on your device. No stock images, audio files or software libraries are used.</p><p>© 2026 Next Wave Soccer Foundation</p>
+      </div>
+      <div lang="tr">
+      <p data-surum></p>
+      <p>Mutfakta geçen, tek kişilik bir hayatta kalma oyunu. Reklam ve uygulama içi satın alma yok, internet gerekmez.</p>
+      <h3>İçerik</h3><p>Çizgi film tarzında böceklere karşı mücadele. Kan, gerçekçi şiddet, kumar ya da rastgele ödül satışı içermez.</p>
+      <h3>Yapım</h3><p>Çizimler, sesler ve müzik bu oyun için hazırlandı ve cihazında üretilir. Hazır görsel, ses dosyası ya da yazılım kitaplığı kullanılmadı.</p><p>© 2026 Next Wave Soccer Foundation</p>
+      </div>
+    </div>
+    <button class="btn" data-geri data-t="geri"></button>
+  </section>
+
+  <section id="secim" class="ekran orta" hidden role="dialog" aria-labelledby="sBas">
+    <h2 id="sBas"></h2><p id="sAlt"></p><div id="kartlar"></div>
+    <button id="bYeniden" class="btn"></button>
+  </section>
+
+  <section id="duraklat" class="ekran orta" hidden role="dialog" aria-labelledby="dBas">
+    <h2 id="dBas" data-t="duraklatildi"></h2><div id="canta"></div>
+    <button id="bDevam" class="btn ana" data-t="devam"></button>
+    <div class="ucu"><button class="btn" data-ac="ayarlar" data-t="ayarlar"></button><button id="bKaydet" class="btn" data-t="kaydet"></button></div>
+    <button id="bBitir" class="btn soluk" data-t="bitir"></button>
+  </section>
+
+  <section id="son" class="ekran orta" hidden role="dialog" aria-labelledby="eBas">
+    <h2 id="eBas"></h2><p id="eAlt"></p><dl id="eListe"></dl><div id="eHasar"></div>
+    <button id="bTekrar" class="btn ana" data-t="tekrar"></button>
+    <div class="ucu"><button class="btn" data-ac="gelisim" data-t="gelisim"></button><button id="bMenu" class="btn" data-t="anaMenu"></button></div>
+  </section>
+
+  <section id="onay" class="ekran orta" hidden role="alertdialog" aria-labelledby="oBas">
+    <h2 id="oBas"></h2><p id="oAlt"></p>
+    <button id="oEvet" class="btn ana"></button><button id="oHayir" class="btn" data-t="vazgec"></button>
+  </section>
+</main>
+<script>const ISTILA = {};</script>
+<script src="src/data.js"></script>
+<script src="src/lang.js"></script>
+<script src="src/save.js"></script>
+<script src="src/run.js"></script>
+<script src="src/art.js"></script>
+<script src="src/view.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
